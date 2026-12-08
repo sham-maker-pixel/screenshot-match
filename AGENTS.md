@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Keep the study flow on the public index route with session state in React; no accounts or saved student data are needed.
+- The UI calls two same-origin NDJSON streaming server routes for explanation and feedback; stream the gateway once without timeout or automatic inference retries.
+- Validate feedback with the shared Zod schema before displaying it; reuse its summary and flashcards without a third AI call.
+- Browser speech APIs are isolated in the study hook and initialized after mount; stop recording and narration on step changes.
