@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { languageSchema } from './study-language';
 import { extrasSchema, feedbackSchema, personaSchema } from './study-schema';
 export const historyEntrySchema = z.object({
-  id: z.string(), topic: z.string(), persona: personaSchema, createdAt: z.number(), explanation: z.string(),
+  id: z.string(), topic: z.string(), persona: personaSchema, language: languageSchema.default('english'), createdAt: z.number(), explanation: z.string(),
   extras: extrasSchema.nullable(), response: z.string(), feedback: feedbackSchema.nullable(),
 });
 export type HistoryEntry = z.infer<typeof historyEntrySchema>;

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, BookOpen, Sparkles, GraduationCap, Smile, Check, Lightbulb, Mic, Square, Volume2, Pause, Play, RotateCcw, ShieldCheck, Leaf, CheckCircle2, CircleAlert, Heart, RefreshCw, Upload, History, Trash2, ArrowDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { languageSchema, studyLanguages, type StudyLanguage } from '@/lib/study-language';
 import { useSpeech } from '@/components/study/use-speech';
 import { requestStudy } from '@/lib/study-client';
 import { feedbackSchema, extrasSchema, type Extras, type Feedback, type Persona } from '@/lib/study-schema';
@@ -66,6 +68,7 @@ function Index() {
   const [step, setStep] = useState(1);
   const [topic, setTopic] = useState('');
   const [persona, setPersona] = useState<Persona>('friendly');
+  const [language, setLanguage] = useState<StudyLanguage>('english');
   const [explanation, setExplanation] = useState('');
   const [response, setResponse] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -79,7 +82,7 @@ function Index() {
   const session = useRef<HistoryEntry | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => { setHistory(loadHistory()); }, []);
-  const speech = useSpeech();
+  const speech = useSpeech(language);
   function save(patch: Partial<HistoryEntry>) {
     if (!session.current) return;
     session.current = { ...session.current, ...patch };
@@ -99,7 +102,7 @@ function Index() {
   }
   function open(entry: HistoryEntry) {
     speech.stop(); session.current = entry;
-    setTopic(entry.topic); setPersona(entry.persona); setExplanation(entry.explanation); setExtras(entry.extras); setResponse(entry.response); setFeedback(entry.feedback); setError(null);
+    setTopic(entry.topic); setPersona(entry.persona); setLanguage(entry.language); setExplanation(entry.explanation); setExtras(entry.extras); setResponse(entry.response); setFeedback(entry.feedback); setError(null);
     go(entry.feedback ? 4 : 2);
   }
   function go(next: number) { speech.stop(); setStep(next); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -111,12 +114,12 @@ function Index() {
   async function explain() {
     if (!topic.trim() || busy) return;
     speech.stop(); setBusy('explain'); setError(null); setFailedAction(null); setExplanation(''); setResponse(''); setFeedback(null); setExtras(null); setStep(2);
-    session.current = { id: crypto.randomUUID(), topic, persona, createdAt: Date.now(), explanation: '', extras: null, response: '', feedback: null };
+    session.current = { id: crypto.randomUUID(), topic, persona, language, createdAt: Date.now(), explanation: '', extras: null, response: '', feedback: null };
     setExtrasBusy(true);
     const sessionId = session.current.id;
-    requestStudy('/api/extras', { topic, persona }).then((value) => { const parsed = extrasSchema.safeParse(value); if (parsed.success && session.current?.id === sessionId) { setExtras(parsed.data); if (session.current.explanation) save({ extras: parsed.data }); else session.current = { ...session.current, extras: parsed.data }; } }).catch(() => undefined).finally(() => setExtrasBusy(false));
+    requestStudy('/api/extras', { topic, persona, language }).then((value) => { const parsed = extrasSchema.safeParse(value); if (parsed.success && session.current?.id === sessionId) { setExtras(parsed.data); if (session.current.explanation) save({ extras: parsed.data }); else session.current = { ...session.current, extras: parsed.data }; } }).catch(() => undefined).finally(() => setExtrasBusy(false));
     try {
-      const result = await requestStudy('/api/explain', { topic, persona }, (delta) => setExplanation((previous) => previous + delta));
+      const result = await requestStudy('/api/explain', { topic, persona, language }, (delta) => setExplanation((previous) => previous + delta));
       if (typeof result !== 'string') throw new Error('We couldn’t read the explanation. Please try again.');
       setExplanation(result);
       save({ explanation: result });
@@ -127,7 +130,7 @@ function Index() {
   async function analyze() {
     if (!response.trim() || !explanation || busy) return;
     speech.stop(); setBusy('analyze'); setError(null); setFailedAction(null); setStep(3);
-    try { const result = feedbackSchema.parse(await requestStudy('/api/analyze', { topic, persona, explanation, response })); setFeedback(result); save({ response, feedback: result }); }
+    try { const result = feedbackSchema.parse(await requestStudy('/api/analyze', { topic, persona, language, explanation, response })); setFeedback(result); save({ response, feedback: result }); }
     catch (cause) { failure(cause, 'analyze'); }
     finally { setBusy(null); }
   }
@@ -160,6 +163,7 @@ function Index() {
             <input ref={fileInput} type="file" accept="image/*,.txt,.md,text/plain" className="sr-only" aria-label="Upload notes or an image" onChange={(event) => { void upload(event.target.files?.[0]); }} />
             <Button type="button" variant="outline" className="upload-button" disabled={uploading} onClick={() => fileInput.current?.click()}><Upload />{uploading ? 'Reading your notes…' : 'Upload image or text file'}</Button>
             <div className="sample-row"><span className="sample-label">Need a little inspiration?</span>{samples.map((sample) => <Button key={sample} variant="outline" type="button" className="sample-chip" onClick={() => setTopic(sample)}>{sample === 'Photosynthesis' && <Leaf size={12} />}{sample}</Button>)}</div>
+            <div className="language-field"><label className="field-label" htmlFor="study-language">Explanation language</label><Select value={language} onValueChange={(value) => { const parsed = languageSchema.safeParse(value); if (parsed.success) setLanguage(parsed.data); }}><SelectTrigger id="study-language" aria-label="Explanation language"><SelectValue /></SelectTrigger><SelectContent>{studyLanguages.map((item) => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}</SelectContent></Select></div>
             <div className="persona-field"><span className="field-label" id="persona-label">How should we explain it?</span><div className="persona-toggle" role="radiogroup" aria-labelledby="persona-label">{([{ id: 'friendly', label: 'Explain to a 10-Year-Old', icon: Smile }, { id: 'examiner', label: 'Strict Examiner', icon: GraduationCap }] as const).map((item) => <Button key={item.id} type="button" variant="ghost" role="radio" aria-checked={persona === item.id} tabIndex={persona === item.id ? 0 : -1} className="persona-option" onClick={() => setPersona(item.id)} onKeyDown={(event) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); setPersona(item.id === 'friendly' ? 'examiner' : 'friendly'); const sibling = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[aria-checked="false"]`); sibling?.focus(); } }}><item.icon />{item.label}</Button>)}</div></div>
             <Button type="submit" className="primary-action" disabled={!topic.trim() || busy !== null}><Sparkles />Start Learning<ArrowRight /></Button>
             <p className="input-note"><ShieldCheck />No sign-up. Just you and your next aha moment.</p>

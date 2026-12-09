@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { narrationVoice, recognitionLanguage, type StudyLanguage } from '@/lib/study-language';
 interface RecognitionResult { isFinal: boolean; [index: number]: { transcript: string } }
 interface RecognitionEvent { resultIndex: number; results: { length: number; [index: number]: RecognitionResult } }
 interface Recognition {
@@ -10,7 +11,7 @@ interface Recognition {
   start(): void; stop(): void; abort(): void;
 }
 type VoiceWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
-export function useSpeech() {
+export function useSpeech(language: StudyLanguage = 'english') {
   const [audioSupported, setAudioSupported] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState<boolean | null>(null);
   const [audio, setAudio] = useState<'idle' | 'playing' | 'paused'>('idle');
@@ -32,10 +33,7 @@ export function useSpeech() {
     setAudio('idle'); setSpoken(null);
   }
   function femaleVoice() {
-    const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith('en'));
-    const names = ['samantha', 'victoria', 'zira', 'karen', 'female', 'aria', 'jenny', 'susan', 'moira', 'tessa', 'fiona', 'serena', 'allison', 'ava', 'google us english', 'google uk english female'];
-    for (const name of names) { const match = voices.find((voice) => voice.name.toLowerCase().includes(name)); if (match) return match; }
-    return voices.find((voice) => voice.lang === 'en-US') ?? voices[0];
+    return narrationVoice(window.speechSynthesis.getVoices(), language);
   }
   function speak(text: string) {
     if (!audioSupported) return;
@@ -47,6 +45,7 @@ export function useSpeech() {
     if (!audioSupported || !text.trim()) return;
     window.speechSynthesis.cancel();
     const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = language === 'english' ? 'en-US' : 'en-IN';
     const voice = femaleVoice();
     if (voice) { speech.voice = voice; speech.lang = voice.lang; }
     speech.rate = 0.95; speech.pitch = 1.1;
@@ -65,7 +64,7 @@ export function useSpeech() {
     if (!Constructor) return;
     const instance = new Constructor();
     recognition.current = instance;
-    instance.continuous = true; instance.interimResults = true; instance.lang = 'en-US';
+    instance.continuous = true; instance.interimResults = true; instance.lang = recognitionLanguage(language);
     let committed = existing.trim() ? existing.trim() + ' ' : '';
     instance.onresult = (event) => {
       let interim = '';

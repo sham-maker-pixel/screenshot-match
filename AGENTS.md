@@ -34,3 +34,4 @@ use the editor.
 - The UI calls same-origin NDJSON streaming server routes (explain, analyze, extras for diagram + check-ins, read-notes for image uploads); stream the gateway once without timeout or automatic inference retries.
 - Validate feedback with the shared Zod schema before displaying it; reuse its summary and flashcards without a third AI call.
 - Browser speech APIs are isolated in the study hook and initialized after mount; stop recording and narration on step changes.
+- Keep study-language validation, AI language instructions, and speech locale selection in the shared language module; save language per history entry with an English default so older sessions still open correctly.
