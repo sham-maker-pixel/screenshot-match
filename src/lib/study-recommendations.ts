@@ -13,13 +13,9 @@ export function recommendTopics(history: HistoryEntry[], currentTopic?: string):
   const topics = [currentTopic ?? '', ...history.map((entry) => entry.topic)].join(' ').toLowerCase();
   const matches = TOPIC_MAP.find((group) => group.terms.some((term) => topics.includes(term)));
   if (matches) return matches.recommendations;
-
-  const domainWords = history
-    .map((entry) => entry.topic.trim())
-    .filter(Boolean)
-    .slice(0, 3);
-  if (domainWords.length) {
-    const base = domainWords[0].replace(/\s+(basics?|introduction|explained)$/i, '').trim();
+  const first = history.map((entry) => entry.topic.trim()).find(Boolean);
+  if (first) {
+    const base = first.replace(/\s+(basics?|introduction|explained)$/i, '').trim();
     return [`Advanced ${base}`, `Applications of ${base}`, `Practice Problems: ${base}`].slice(0, 3);
   }
   return ['Newton’s Third Law', 'Photosynthesis', 'How Blockchain Works'];
