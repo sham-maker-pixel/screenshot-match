@@ -24,3 +24,12 @@ describe('Study rules', () => {
     expect(parseFeedback('```json\n' + JSON.stringify(feedback) + '\n```')).toEqual(feedback);
   });
 });
+import { extrasSchema } from '@/lib/study-schema';
+describe('Check-in questions', () => {
+  const base = { diagram: { title: 'T', steps: [1, 2, 3].map((i) => ({ label: `L${i}`, detail: 'D' })) }, checks: [0, 1].map(() => ({ question: 'Q', options: ['a', 'b', 'c'], answer: 1, why: 'W' })) };
+  it('requires exactly two questions with a valid answer', () => {
+    expect(extrasSchema.safeParse(base).success).toBe(true);
+    expect(extrasSchema.safeParse({ ...base, checks: base.checks.slice(0, 1) }).success).toBe(false);
+    expect(extrasSchema.safeParse({ ...base, checks: base.checks.map((c) => ({ ...c, answer: 3 })) }).success).toBe(false);
+  });
+});

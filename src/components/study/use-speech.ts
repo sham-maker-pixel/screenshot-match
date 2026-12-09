@@ -17,9 +17,11 @@ export function useSpeech() {
   const [recording, setRecording] = useState(false);
   const recognition = useRef<Recognition | null>(null);
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
+  const [spoken, setSpoken] = useState<{ text: string; index: number; length: number } | null>(null);
   useEffect(() => {
     const voiceWindow = window as VoiceWindow;
     setAudioSupported('speechSynthesis' in window);
+    if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
     setVoiceSupported(Boolean(voiceWindow.SpeechRecognition ?? voiceWindow.webkitSpeechRecognition));
     return () => { recognition.current?.abort(); window.speechSynthesis?.cancel(); };
   }, []);
@@ -27,17 +29,30 @@ export function useSpeech() {
     recognition.current?.stop();
     setRecording(false);
     window.speechSynthesis?.cancel();
-    setAudio('idle');
+    setAudio('idle'); setSpoken(null);
+  }
+  function femaleVoice() {
+    const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith('en'));
+    const names = ['samantha', 'victoria', 'zira', 'karen', 'female', 'aria', 'jenny', 'susan', 'moira', 'tessa', 'fiona', 'serena', 'allison', 'ava', 'google us english', 'google uk english female'];
+    for (const name of names) { const match = voices.find((voice) => voice.name.toLowerCase().includes(name)); if (match) return match; }
+    return voices.find((voice) => voice.lang === 'en-US') ?? voices[0];
   }
   function speak(text: string) {
     if (!audioSupported) return;
     if (audio === 'playing') { window.speechSynthesis.pause(); setAudio('paused'); return; }
     if (audio === 'paused') { window.speechSynthesis.resume(); setAudio('playing'); return; }
+    play(text);
+  }
+  function play(text: string) {
+    if (!audioSupported || !text.trim()) return;
     window.speechSynthesis.cancel();
     const speech = new SpeechSynthesisUtterance(text);
-    speech.rate = 0.95;
-    speech.onend = () => setAudio('idle');
-    speech.onerror = () => setAudio('idle');
+    const voice = femaleVoice();
+    if (voice) { speech.voice = voice; speech.lang = voice.lang; }
+    speech.rate = 0.95; speech.pitch = 1.1;
+    speech.onboundary = (event) => { if (event.name === 'word' || event.name === undefined) setSpoken({ text, index: event.charIndex, length: event.charLength || 0 }); };
+    speech.onend = () => { setAudio('idle'); setSpoken(null); };
+    speech.onerror = () => { setAudio('idle'); setSpoken(null); };
     utterance.current = speech;
     window.speechSynthesis.speak(speech);
     setAudio('playing');
@@ -69,5 +84,5 @@ export function useSpeech() {
     };
     try { instance.start(); setRecording(true); } catch { setRecording(false); toast.error('Couldn’t start the microphone. Please type your explanation instead.'); }
   }
-  return { audioSupported, voiceSupported, audio, recording, stop, speak, record };
+  return { audioSupported, voiceSupported, audio, recording, spoken, stop, speak, play, record };
 }

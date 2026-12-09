@@ -18,3 +18,16 @@ export function parseFeedback(text: string): Feedback | null {
     return parsed.success ? parsed.data : null;
   } catch { return null; }
 }
+export const extrasSchema = z.object({
+  diagram: z.object({ title: z.string(), steps: z.array(z.object({ label: z.string(), detail: z.string() })).min(3).max(6) }),
+  checks: z.array(z.object({ question: z.string(), options: z.array(z.string()).length(3), answer: z.number().int().min(0).max(2), why: z.string() })).length(2),
+});
+export type Extras = z.infer<typeof extrasSchema>;
+export const readInputSchema = z.object({ image: z.string().max(8_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/) });
+export function parseJson<T>(text: string, schema: z.ZodType<T>): T | null {
+  try {
+    const clean = text.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
+    const parsed = schema.safeParse(JSON.parse(clean));
+    return parsed.success ? parsed.data : null;
+  } catch { return null; }
+}

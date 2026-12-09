@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiAnalyzeRouteImport } from './routes/api/analyze'
 import { Route as ApiExplainRouteImport } from './routes/api/explain'
+import { Route as ApiExtrasRouteImport } from './routes/api/extras'
+import { Route as ApiReadNotesRouteImport } from './routes/api/read-notes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,60 @@ const ApiExplainRoute = ApiExplainRouteImport.update({
   path: '/api/explain',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiExtrasRoute = ApiExtrasRouteImport.update({
+  id: '/api/extras',
+  path: '/api/extras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReadNotesRoute = ApiReadNotesRouteImport.update({
+  id: '/api/read-notes',
+  path: '/api/read-notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/analyze': typeof ApiAnalyzeRoute
   '/api/explain': typeof ApiExplainRoute
+  '/api/extras': typeof ApiExtrasRoute
+  '/api/read-notes': typeof ApiReadNotesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/analyze': typeof ApiAnalyzeRoute
   '/api/explain': typeof ApiExplainRoute
+  '/api/extras': typeof ApiExtrasRoute
+  '/api/read-notes': typeof ApiReadNotesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/analyze': typeof ApiAnalyzeRoute
   '/api/explain': typeof ApiExplainRoute
+  '/api/extras': typeof ApiExtrasRoute
+  '/api/read-notes': typeof ApiReadNotesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/analyze' | '/api/explain'
+  fullPaths:
+    '/' | '/api/analyze' | '/api/explain' | '/api/extras' | '/api/read-notes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/analyze' | '/api/explain'
-  id: '__root__' | '/' | '/api/analyze' | '/api/explain'
+  to: '/' | '/api/analyze' | '/api/explain' | '/api/extras' | '/api/read-notes'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/analyze'
+    | '/api/explain'
+    | '/api/extras'
+    | '/api/read-notes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiAnalyzeRoute: typeof ApiAnalyzeRoute
   ApiExplainRoute: typeof ApiExplainRoute
+  ApiExtrasRoute: typeof ApiExtrasRoute
+  ApiReadNotesRoute: typeof ApiReadNotesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +109,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiExplainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/extras': {
+      id: '/api/extras'
+      path: '/api/extras'
+      fullPath: '/api/extras'
+      preLoaderRoute: typeof ApiExtrasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/read-notes': {
+      id: '/api/read-notes'
+      path: '/api/read-notes'
+      fullPath: '/api/read-notes'
+      preLoaderRoute: typeof ApiReadNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +130,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiAnalyzeRoute: ApiAnalyzeRoute,
   ApiExplainRoute: ApiExplainRoute,
+  ApiExtrasRoute: ApiExtrasRoute,
+  ApiReadNotesRoute: ApiReadNotesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 const eventSchema = z.object({ delta: z.string().optional(), complete: z.unknown().optional(), error: z.string().optional() });
-export async function requestStudy(path: '/api/explain' | '/api/analyze', data: unknown, onDelta?: (delta: string) => void): Promise<unknown> {
+export async function requestStudy(path: '/api/explain' | '/api/analyze' | '/api/extras' | '/api/read-notes', data: unknown, onDelta?: (delta: string) => void): Promise<unknown> {
   const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   if (!response.ok || !response.body) throw new Error('We couldn’t connect. Your work is safe—please try again.');
   const reader = response.body.getReader();

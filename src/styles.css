@@ -199,3 +199,25 @@ h1 { margin: 0 0 12px; font-size: 32px; font-weight: 680; line-height: 1.25; }
   .feedback-card { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.motto { text-align: center; margin: -22px auto 32px; color: var(--primary); font-weight: 600; font-size: 14px; letter-spacing: 0.2px; }
+.reading-mark { background: var(--accent); color: var(--primary); border-radius: 4px; padding: 0 2px; box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 25%, transparent); }
+.stage > .study-card + .study-card { margin-top: 20px; }
+.upload-button { margin-top: 12px; height: 36px; font-size: 13px; gap: 8px; border-style: dashed; }
+.diagram-flow { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.diagram-node { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+.diagram-node p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.55; }
+.diagram-index { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); font-size: 13px; font-weight: 650; }
+.diagram-arrow { position: absolute; left: 50%; bottom: -15px; width: 16px; height: 16px; transform: translateX(-50%); color: var(--primary); background: var(--card); border-radius: 50%; }
+.check-question { margin-top: 16px; }
+.check-title { font-weight: 600; margin: 0 0 10px; }
+.check-options { display: grid; gap: 8px; }
+.check-option { justify-content: flex-start; white-space: normal; height: auto; min-height: 42px; text-align: left; }
+.check-option.correct { border-color: var(--primary); background: var(--accent); color: var(--primary); opacity: 1; }
+.check-option.wrong { border-color: var(--destructive); color: var(--destructive); opacity: 1; }
+.check-why { margin: 10px 0 0; font-size: 14px; color: var(--muted-foreground); }
+.history-card { margin-top: 20px; }
+.history-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.history-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.history-open { height: auto; padding: 10px 12px; display: grid; justify-items: start; justify-content: start; text-align: left; white-space: normal; }
+.history-topic { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.history-meta { font-size: 12px; color: var(--muted-foreground); }
