@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { analysisInputSchema, topicSchema } from '@/lib/study-schema';
 import { historyEntrySchema } from '@/lib/study-history';
-import { recognitionLanguage, narrationVoice } from '@/lib/study-language';
+import { recognitionLanguage, narrationVoice, narrationLanguage } from '@/lib/study-language';
+import { tamilNarrationText } from '@/lib/tamil-narration';
 
 describe('Study languages', () => {
   it('accepts English, Tanglish, and Hinglish and rejects other choices', () => {
@@ -23,10 +24,22 @@ describe('Study languages', () => {
   it('uses Hindi recognition for Hinglish teach-back', () => {
     expect(recognitionLanguage('hinglish')).toBe('hi-IN');
   });
-  it('prefers an Indian English female voice for Romanized mixed-language narration', () => {
-    const voices = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Google English India Female', lang: 'en-IN' }];
-    for (const language of ['tanglish', 'hinglish'] as const) expect(narrationVoice(voices, language)?.lang).toBe('en-IN');
+  it('prefers a native Tamil voice for Tanglish narration and an Indian English fallback', () => {
+    const voices = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Google Tamil Female', lang: 'ta-IN' }, { name: 'Google English India Female', lang: 'en-IN' }];
+    expect(narrationVoice(voices, 'tanglish')?.lang).toBe('ta-IN');
+    expect(narrationVoice([{ name: 'Samantha', lang: 'en-US' }, { name: 'Google English India Female', lang: 'en-IN' }], 'tanglish')?.lang).toBe('en-IN');
     expect(narrationVoice(voices, 'english')?.name).toBe('Samantha');
     expect(narrationVoice([], 'tanglish')).toBeUndefined();
+  });
+  it('uses Hindi narration language for Hinglish', () => {
+    expect(narrationLanguage('hinglish')).toBe('hi-IN');
+  });
+  it('converts Romanized Tamil to Tamil script for narration while keeping English words', () => {
+    const converted = tamilNarrationText('Vanakkam! Indha topic romba mukkiyam. So the process is simple.');
+    expect(converted).toContain('வணக்கம்');
+    expect(converted).toContain('முக்கியம்');
+    expect(converted).toContain('So');
+    expect(converted).toContain('the');
+    expect(tamilNarrationText('Plain English stays as it is.')).toBe('Plain English stays as it is.');
   });
 });

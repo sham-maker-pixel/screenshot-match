@@ -20,9 +20,21 @@ export function recognitionLanguage(language: StudyLanguage): string {
   return language === 'tanglish' ? 'ta-IN' : language === 'hinglish' ? 'hi-IN' : 'en-US';
 }
 
+export function narrationLanguage(language: StudyLanguage): string {
+  return language === 'tanglish' ? 'ta-IN' : language === 'hinglish' ? 'hi-IN' : 'en-US';
+}
+
 const femaleNames = ['samantha', 'victoria', 'zira', 'karen', 'female', 'aria', 'jenny', 'susan', 'moira', 'tessa', 'fiona', 'serena', 'allison', 'ava', 'google us english'];
 export function narrationVoice<T extends { name: string; lang: string }>(voices: T[], language: StudyLanguage): T | undefined {
-  // Mixed-language text is Romanized, so prefer an Indian English voice.
+  // Prefer a native Tamil/Hindi voice so mixed-language narration sounds like the real language.
+  const native = voices.filter((voice) => voice.lang.toLowerCase() === narrationLanguage(language));
+  if (language !== 'english' && native.length) {
+    for (const name of nativeFemaleNames) {
+      const match = native.find((voice) => voice.name.toLowerCase().includes(name));
+      if (match) return match;
+    }
+    return native[0];
+  }
   const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
   const indian = english.filter((voice) => voice.lang.toLowerCase() === 'en-in');
   const candidates = language !== 'english' && indian.length ? indian : english;
@@ -32,3 +44,4 @@ export function narrationVoice<T extends { name: string; lang: string }>(voices:
   }
   return candidates.find((voice) => voice.lang === 'en-US') ?? candidates[0];
 }
+const nativeFemaleNames = ['female', 'lakshmi', 'priya', 'swara', 'kalpana', 'geeta', 'ilha', 'vaani', 'meera', 'sithara', 'saranya', 'yaazhini', 'inni'];

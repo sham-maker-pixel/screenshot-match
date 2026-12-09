@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { narrationVoice, recognitionLanguage, type StudyLanguage } from '@/lib/study-language';
+import { narrationLanguage, narrationVoice, recognitionLanguage, type StudyLanguage } from '@/lib/study-language';
+import { tamilNarrationText } from '@/lib/tamil-narration';
 interface RecognitionResult { isFinal: boolean; [index: number]: { transcript: string } }
 interface RecognitionEvent { resultIndex: number; results: { length: number; [index: number]: RecognitionResult } }
 interface Recognition {
@@ -44,12 +45,13 @@ export function useSpeech(language: StudyLanguage = 'english') {
   function play(text: string) {
     if (!audioSupported || !text.trim()) return;
     window.speechSynthesis.cancel();
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = language === 'english' ? 'en-US' : 'en-IN';
     const voice = femaleVoice();
+    const nativeVoice = language === 'tanglish' && voice?.lang.toLowerCase().startsWith('ta');
+    const speech = new SpeechSynthesisUtterance(nativeVoice ? tamilNarrationText(text) : text);
+    speech.lang = language === 'english' ? 'en-US' : voice ? voice.lang : narrationLanguage(language);
     if (voice) { speech.voice = voice; speech.lang = voice.lang; }
-    speech.rate = 0.95; speech.pitch = 1.1;
-    speech.onboundary = (event) => { if (event.name === 'word' || event.name === undefined) setSpoken({ text, index: event.charIndex, length: event.charLength || 0 }); };
+    speech.rate = language === 'english' ? 0.95 : 0.85; speech.pitch = 1.1;
+    speech.onboundary = (event) => { if (!nativeVoice && (event.name === 'word' || event.name === undefined)) setSpoken({ text, index: event.charIndex, length: event.charLength || 0 }); };
     speech.onend = () => { setAudio('idle'); setSpoken(null); };
     speech.onerror = () => { setAudio('idle'); setSpoken(null); };
     utterance.current = speech;
