@@ -10,8 +10,8 @@ export const studyLanguages = [
 
 export function languageInstructions(language: StudyLanguage): string {
   switch (language) {
-    case 'tanglish': return 'Write all learner-facing content in natural Tanglish: conversational Tamil mixed with English, using Latin letters only (Romanized Tamil), never Tamil script. Use Tamil sentence structure and everyday Tamil words, retaining English technical terms and explaining them simply. Do not write English-only content. Apply this to explanations, diagram titles/labels/details, questions/options/why, feedback, summaries, and flashcards. Keep JSON property names unchanged.';
-    case 'hinglish': return 'Write all learner-facing content in natural Hinglish: conversational Hindi mixed with English, using Latin letters only (Romanized Hindi), never Devanagari script. Use Hindi sentence structure and everyday Hindi words, retaining English technical terms and explaining them simply. Do not write English-only content. Apply this to explanations, diagram titles/labels/details, questions/options/why, feedback, summaries, and flashcards. Keep JSON property names unchanged.';
+    case 'tanglish': return 'Write all learner-facing content in natural Tanglish: conversational Tamil mixed with English, using Latin letters only (Romanized Tamil), never Tamil script. Sound like a friendly Tamil-English peer or tutor, not a literal translator. Use everyday connectors naturally, such as “seri”, “ippo paathingana”, “simple-ah sollanumna”, “puriyudha?”, and “appo”. Keep technical terms such as Entropy, Calorimetry, Heat Transfer, Thermodynamics, Pressure, Volume, and Temperature clear in English. Use warm, rhythmic, short sentences that are easy for Text-to-Speech and avoid stiff formal constructions. Keep JSON property names unchanged.';
+    case 'hinglish': return 'Write all learner-facing content in natural Hinglish: conversational Hindi mixed with English, using Latin letters only (Romanized Hindi), never Devanagari script. Use warm, natural peer-tutor phrases and keep technical terms clear in English. Keep JSON property names unchanged.';
     case 'english': return 'Write all learner-facing content in English. Keep JSON property names unchanged.';
   }
 }
@@ -26,7 +26,6 @@ export function narrationLanguage(language: StudyLanguage): string {
 
 const femaleNames = ['samantha', 'victoria', 'zira', 'karen', 'female', 'aria', 'jenny', 'susan', 'moira', 'tessa', 'fiona', 'serena', 'allison', 'ava', 'google us english'];
 export function narrationVoice<T extends { name: string; lang: string }>(voices: T[], language: StudyLanguage): T | undefined {
-  // Prefer a native Tamil/Hindi voice so mixed-language narration sounds like the real language.
   const native = voices.filter((voice) => voice.lang.toLowerCase() === narrationLanguage(language));
   if (language !== 'english' && native.length) {
     for (const name of nativeFemaleNames) {
