@@ -31,7 +31,7 @@ use the editor.
 
 ## App architecture
 - Keep the study flow on the public index route with session state in React; no accounts. Study history lives in browser localStorage (src/lib/study-history.ts) because the app has no sign-in.
-- The UI calls same-origin NDJSON streaming server routes (explain, analyze, extras for diagram + check-ins, read-notes for image uploads); stream the gateway once without timeout or automatic inference retries.
+- The UI calls same-origin NDJSON streaming server routes (explain, analyze, extras for diagram + check-ins, read-notes for image uploads); call Gemini 3.5 Flash once through the user's Google Gemini connector, without a timeout or automatic inference retries.
 - Validate feedback with the shared Zod schema before displaying it; reuse its summary and flashcards without a third AI call.
 - Browser speech APIs are isolated in the study hook and initialized after mount; stop recording and narration on step changes.
 - Keep study-language validation, AI language instructions, and speech locale selection in the shared language module; save language per history entry with an English default so older sessions still open correctly.
