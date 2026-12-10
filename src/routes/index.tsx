@@ -4,6 +4,7 @@ import { ArrowRight, ArrowLeft, BookOpen, Sparkles, GraduationCap, Smile, Check,
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { languageSchema, studyLanguages, type StudyLanguage } from '@/lib/study-language';
 import { useSpeech } from '@/components/study/use-speech';
 import { requestStudy } from '@/lib/study-client';
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/')({
   ] }),
   component: Index,
 });
-const steps = ['Choose a topic', 'Teach it back', 'Find the gaps', 'Make it stick'];
+const steps = [{ label: 'Choose a topic', icon: null }, { label: 'Speak it back', icon: Mic }, { label: 'Find the gaps', icon: null }, { label: 'Make it stick', icon: null }] as const;
 const samples = ['Photosynthesis', 'How Blockchain Works', "Newton's Third Law"];
 function Skeleton({ label }: { label: string }) {
   return <div role="status" aria-live="polite"><p className="loading-label"><Sparkles />{label}</p><div className="skeleton-group" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className="skeleton-line" key={i} />)}</div></div>;
@@ -79,6 +80,7 @@ function Index() {
   const [extrasBusy, setExtrasBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const session = useRef<HistoryEntry | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => { setHistory(loadHistory()); }, []);
@@ -145,13 +147,13 @@ function Index() {
   }
   const feedbackText = feedback ? `Strengths. ${feedback.strengths.join('. ')}. Missed points. ${feedback.missed_points.join('. ')}. Clarifications. ${feedback.weaknesses.map((item) => item.issue + '. ' + item.correction).join('. ')}` : '';
   return <>
-    <header className="app-header"><div className="header-inner"><div className="brand"><div className="brand-icon"><BookOpen strokeWidth={1.8} /></div><div>Feyn<span>Talk</span></div></div><div className="header-note"><Sparkles />A little clarity goes a long way</div></div></header>
+    <header className="app-header"><div className="header-inner"><div className="brand"><div className="brand-icon"><BookOpen strokeWidth={1.8} /></div><div>Feyn<span>Talk</span></div></div><div className="header-actions"><div className="header-note"><Sparkles />A little clarity goes a long way</div><Dialog open={historyOpen} onOpenChange={setHistoryOpen}><DialogTrigger asChild><Button variant="ghost" className="history-trigger"><History />History</Button></DialogTrigger><DialogContent className="history-dialog"><DialogHeader><DialogTitle>Your study history</DialogTitle><DialogDescription>Past sessions saved on this device.</DialogDescription></DialogHeader>{history.length ? <ul className="history-list">{history.map((entry) => <li key={entry.id}><Button variant="ghost" className="history-open" onClick={() => { setHistoryOpen(false); open(entry); }}><span className="history-topic">{entry.topic.length > 70 ? entry.topic.slice(0, 70) + '…' : entry.topic}</span><span className="history-meta">{new Date(entry.createdAt).toLocaleDateString()} · {entry.feedback ? 'Completed' : 'Explanation read'}</span></Button><Button variant="ghost" size="icon" aria-label={`Delete ${entry.topic}`} onClick={() => setHistory(removeHistory(entry.id))}><Trash2 /></Button></li>)}</ul> : <p className="history-empty">No sessions yet. Finish a topic and it will show up here.</p>}</DialogContent></Dialog></div></div></header>
     <main className="study-main">
       <blockquote className="quote"><p>“The more you teach, the more you learn.”</p><cite>— Richard Feynman</cite></blockquote>
       <p className="motto">Stop rote memorization; step into explanation.</p>
-      <nav aria-label="Study progress"><ol className="stepper">{steps.map((label, i) => <li key={label} className={`step-item ${step === i + 1 ? 'active' : step > i + 1 ? 'complete' : ''}`} aria-current={step === i + 1 ? 'step' : undefined}><div className="step-circle">{step > i + 1 ? <Check size={16} /> : i + 1}</div><span className="step-label">{label}</span></li>)}</ol></nav>
+      <nav aria-label="Study progress"><ol className="stepper">{steps.map((item, i) => <li key={item.label} className={`step-item ${step === i + 1 ? 'active' : step > i + 1 ? 'complete' : ''}`} aria-current={step === i + 1 ? 'step' : undefined}><div className="step-circle">{step > i + 1 ? <Check size={16} /> : i + 1}</div><span className="step-label">{item.icon ? <item.icon /> : null}{item.label}</span></li>)}</ol></nav>
       <div className="stage" key={step}>
-        <div className="step-heading"><div className="eyebrow"><Sparkles />STEP {step} OF 4 · {['THE FIRST SPARK', 'YOUR TURN TO TEACH', 'A LITTLE MORE CLARITY', 'KNOWLEDGE THAT STAYS'][step - 1]}</div>
+        <div className="step-heading"><span className="voice-pill"><Mic />Voice-First Feynman Study Loop</span><div className="eyebrow"><Sparkles />STEP {step} OF 4 · {['THE FIRST SPARK', 'YOUR TURN TO TEACH', 'A LITTLE MORE CLARITY', 'KNOWLEDGE THAT STAYS'][step - 1]}</div>
           <h1>{['What are we learning today?', 'Make it your own.', 'Turn your gaps into growth.', 'A little review. A lot of clarity.'][step - 1]}</h1>
           <p>{['Pick a big idea. Let’s make it beautifully simple.', 'The best way to understand something is to explain it.', 'Here’s what you know—and what to give a little more attention.', 'Your key takeaways, ready for the next time you need them.'][step - 1]}</p>
         </div>
@@ -161,7 +163,7 @@ function Index() {
             <div className="field-heading"><label htmlFor="topic">Your topic <span className="optional">or study notes</span></label><BookOpen /></div>
             <textarea id="topic" className="study-textarea" placeholder="What would you like to understand? A topic, a tricky concept, or a few notes…" maxLength={6000} value={topic} onChange={(event) => setTopic(event.target.value)} />
             <input ref={fileInput} type="file" accept="image/*,.txt,.md,text/plain" className="sr-only" aria-label="Upload notes or an image" onChange={(event) => { void upload(event.target.files?.[0]); }} />
-            <Button type="button" variant="outline" className="upload-button" disabled={uploading} onClick={() => fileInput.current?.click()}><Upload />{uploading ? 'Reading your notes…' : 'Upload image or text file'}</Button>
+            <div className="input-actions"><Button type="button" variant="outline" className="upload-button" disabled={uploading} onClick={() => fileInput.current?.click()}><Upload />{uploading ? 'Reading your notes…' : 'Upload image or text file'}</Button><Button type="button" variant="outline" className={`upload-button speak-topic-button ${speech.recording ? 'recording' : ''}`} aria-pressed={speech.recording} disabled={speech.voiceSupported === false} title={speech.voiceSupported === false ? 'Voice input isn’t supported in this browser' : undefined} onClick={() => speech.record(topic, setTopic)}><Mic />{speech.recording ? 'Listening… tap to stop' : 'Speak topic'}</Button></div>
             <div className="sample-row"><span className="sample-label">Need a little inspiration?</span>{samples.map((sample) => <Button key={sample} variant="outline" type="button" className="sample-chip" onClick={() => setTopic(sample)}>{sample === 'Photosynthesis' && <Leaf size={12} />}{sample}</Button>)}</div>
             <div className="language-field"><label className="field-label" htmlFor="study-language">Explanation language</label><Select value={language} onValueChange={(value) => { const parsed = languageSchema.safeParse(value); if (parsed.success) setLanguage(parsed.data); }}><SelectTrigger id="study-language" aria-label="Explanation language"><SelectValue /></SelectTrigger><SelectContent>{studyLanguages.map((item) => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}</SelectContent></Select></div>
             <div className="persona-field"><span className="field-label" id="persona-label">How should we explain it?</span><div className="persona-toggle" role="radiogroup" aria-labelledby="persona-label">{([{ id: 'friendly', label: 'Explain to a 10-Year-Old', icon: Smile }, { id: 'examiner', label: 'Strict Examiner', icon: GraduationCap }] as const).map((item) => <Button key={item.id} type="button" variant="ghost" role="radio" aria-checked={persona === item.id} tabIndex={persona === item.id ? 0 : -1} className="persona-option" onClick={() => setPersona(item.id)} onKeyDown={(event) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); setPersona(item.id === 'friendly' ? 'examiner' : 'friendly'); const sibling = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[aria-checked="false"]`); sibling?.focus(); } }}><item.icon />{item.label}</Button>)}</div></div>
