@@ -238,3 +238,6 @@ h1 { margin: 0 0 12px; font-size: 32px; font-weight: 680; line-height: 1.25; }
   .history-trigger { padding: 0 9px; font-size: 12px; }
   .voice-pill { font-size: 11px; padding: 6px 11px; }
 }
+#lovable-badge {
+  display: none !important;
+}
